@@ -19,6 +19,12 @@
    2026/08/26: color different regions by different colors in -o
    2026/09/08: fix bug in secondary structure-based initial alignment in 
                flexible structure alignment. use .spt for -rasmol output
+   2026/12/03: enable AFP enhancement by default (-afp is optional).
+               Add -noafp to disable it; -noafp overrides -afp and is
+               required with -byresi 1 or 5, or -seq.
+               Default hinge limit: 5 with AFP, 9 with -noafp;
+               explicit -hinge overrides these defaults.
+               Remove hinge_set and use a global hinge budget for AFP.
 ===============================================================================
 
 =============================

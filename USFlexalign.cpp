@@ -150,7 +150,7 @@ void print_help(bool h_opt = false)
             "\n"
             "Options:\n"
             "  -hinge  Maximum number of hinge allowed in flexible alignment.\n"
-            "          default: 9\n"
+            "          default: 5 with AFP; 9 with -noafp\n"
             "\n"
             " -byresi  Residue correspondence used in flexible alignment.\n"
             "          0: (default) structure-based alignment.\n"
@@ -159,8 +159,10 @@ void print_help(bool h_opt = false)
             "          -TMscore and -tmscore are aliases for -byresi.\n"
             "          -seq is equivalent to -byresi 5.\n"
             "\n"
-            "    -afp  Enable AFP-enhancement mechanism.\n"
-            "          Cannot be used with -byresi 1 or 5.\n"
+            "    -afp  Enable AFP-enhancement mechanism (default).\n"
+            "          Cannot be used with -byresi 1 or 5; use -noafp.\n"
+            "\n"
+            "  -noafp  Disable AFP-enhancement mechanism; overrides -afp.\n"
             "\n"
             " -TMpass  Early stopping threshold for AFP-enhancement mechanism.\n"
             "          default: 0.85\n"
@@ -192,7 +194,7 @@ int flexalign_unified(string &xname, string &yname, const string &fname_super,
                       const vector<string> &model2parse1, const vector<string> &model2parse2,
                       const int byresi_opt, const vector<string> &chain1_list,
                       const vector<string> &chain2_list, const int hinge_opt, const int ss_opt,
-                      FlexAlignMode mode = FLEX_STANDARD, bool hinge_set = false, double TMpass = 0.85)
+                      FlexAlignMode mode = FLEX_STANDARD, double TMpass = 0.85)
 {
     vector<vector<string> > PDB_lines1;
     vector<vector<string> > PDB_lines2;
@@ -312,7 +314,7 @@ int flexalign_unified(string &xname, string &yname, const string &fname_super,
                             usbcat_res.TM_ali, usbcat_res.rmsd_ali, usbcat_res.n_ali, usbcat_res.n_ali8,
                             xlen, ylen, sequence, Lnorm_ass, d0_scale,
                             i_opt, a_opt, u_opt, d_opt, force_fast_opt,
-                            mol_vec1[chain_i] + mol_vec2[chain_j], hinge_opt, ss_opt, 0, hinge_set, TMpass);
+                            mol_vec1[chain_i] + mol_vec2[chain_j], hinge_opt, ss_opt, 0, TMpass);
 
                         if (outfmt_opt == 0)
                             print_version();
@@ -426,9 +428,9 @@ int flexalign_greedy(string &xname, string &yname, const string &fname_super, co
     return flexalign_unified(xname, yname, fname_super, fname_lign, fname_matrix, sequence, Lnorm_ass, d0_scale, m_opt, i_opt, o_opt, a_opt, u_opt, d_opt, TMcut, infmt1_opt, infmt2_opt, ter_opt, split_opt, outfmt_opt, fast_opt, mirror_opt, het_opt, atom_opt, autojustify, mol_opt, dir_opt, dirpair_opt, dir1_opt, dir2_opt, chain2parse1, chain2parse2, model2parse1, model2parse2, byresi_opt, chain1_list, chain2_list, hinge_opt, 0 /* ss_opt is ignored in BEST mode */, FLEX_BEST);
 }
 
-int flexalign_usbcat(string &xname, string &yname, const string &fname_super, const string &fname_lign, const string &fname_matrix, vector<string> &sequence, const double Lnorm_ass, const double d0_scale, const bool m_opt, const int i_opt, const int o_opt, const int a_opt, const bool u_opt, const bool d_opt, const double TMcut, const int infmt1_opt, const int infmt2_opt, const int ter_opt, const int split_opt, const int outfmt_opt, const bool fast_opt, const int mirror_opt, const int het_opt, const string &atom_opt, const bool autojustify, const string &mol_opt, const string &dir_opt, const string &dirpair_opt, const string &dir1_opt, const string &dir2_opt, const vector<string> &chain2parse1, const vector<string> &chain2parse2, const vector<string> &model2parse1, const vector<string> &model2parse2, const int byresi_opt, const vector<string> &chain1_list, const vector<string> &chain2_list, const int hinge_opt, bool hinge_set = false, double TMpass = 0.85)
+int flexalign_usbcat(string &xname, string &yname, const string &fname_super, const string &fname_lign, const string &fname_matrix, vector<string> &sequence, const double Lnorm_ass, const double d0_scale, const bool m_opt, const int i_opt, const int o_opt, const int a_opt, const bool u_opt, const bool d_opt, const double TMcut, const int infmt1_opt, const int infmt2_opt, const int ter_opt, const int split_opt, const int outfmt_opt, const bool fast_opt, const int mirror_opt, const int het_opt, const string &atom_opt, const bool autojustify, const string &mol_opt, const string &dir_opt, const string &dirpair_opt, const string &dir1_opt, const string &dir2_opt, const vector<string> &chain2parse1, const vector<string> &chain2parse2, const vector<string> &model2parse1, const vector<string> &model2parse2, const int byresi_opt, const vector<string> &chain1_list, const vector<string> &chain2_list, const int hinge_opt, double TMpass = 0.85)
 {
-    return flexalign_unified(xname, yname, fname_super, fname_lign, fname_matrix, sequence, Lnorm_ass, d0_scale, m_opt, i_opt, o_opt, a_opt, u_opt, d_opt, TMcut, infmt1_opt, infmt2_opt, ter_opt, split_opt, outfmt_opt, fast_opt, mirror_opt, het_opt, atom_opt, autojustify, mol_opt, dir_opt, dirpair_opt, dir1_opt, dir2_opt, chain2parse1, chain2parse2, model2parse1, model2parse2, byresi_opt, chain1_list, chain2_list, hinge_opt, 0 /* ss_opt ignore */, FLEX_USBCAT, hinge_set, TMpass);
+    return flexalign_unified(xname, yname, fname_super, fname_lign, fname_matrix, sequence, Lnorm_ass, d0_scale, m_opt, i_opt, o_opt, a_opt, u_opt, d_opt, TMcut, infmt1_opt, infmt2_opt, ter_opt, split_opt, outfmt_opt, fast_opt, mirror_opt, het_opt, atom_opt, autojustify, mol_opt, dir_opt, dirpair_opt, dir1_opt, dir2_opt, chain2parse1, chain2parse2, model2parse1, model2parse2, byresi_opt, chain1_list, chain2_list, hinge_opt, 0 /* ss_opt ignore */, FLEX_USBCAT, TMpass);
 }
 
 int main(int argc, char *argv[])
@@ -467,13 +469,13 @@ int main(int argc, char *argv[])
     int split_opt = -1;    // default change to 2 (split each chains)
     int outfmt_opt = 0;    // set -outfmt to full output
     bool fast_opt = false; // flags for -fast, fTM-align algorithm
-    int hinge_opt = 9;     // maximum number of hinge allowed for flexible
-    bool hinge_set = false;
+    int hinge_opt = -1;     // maximum number of hinge allowed for flexible
     double TMpass_opt = 0.85;
     int mirror_opt = 0;         // do not align mirror
     int het_opt = 0;            // do not read HETATM residues
     int mm_opt = 0;             // do not perform MM-align
-    bool usbcat_opt = false;    // flag for -afp
+    bool usbcat_opt = true;     // AFP enhancement is enabled by default
+    bool noafp_opt = false;     // -noafp overrides -afp
     string atom_opt = "auto";   // use C alpha atom for protein and C3' for RNA
     string mol_opt = "auto";    // auto-detect the molecule type as protein/RNA
     string suffix_opt = "";     // set -suffix to empty
@@ -576,7 +578,6 @@ int main(int argc, char *argv[])
         {
             if (i >= (argc - 1))
                 PrintErrorAndQuit("ERROR! Missing value for -hinge");
-            hinge_set = true;
             hinge_opt = atoi(argv[i + 1]);
             i++;
         }
@@ -757,6 +758,10 @@ int main(int argc, char *argv[])
         {
             usbcat_opt = true;
         }
+        else if (!strcmp(argv[i], "-noafp"))
+        {
+            noafp_opt = true;
+        }
         else if (!strcmp(argv[i], "-TMpass")) // Parse the -TMpass argument
         {
             if (i >= (argc - 1))
@@ -771,6 +776,11 @@ int main(int argc, char *argv[])
         else
             PrintErrorAndQuit(string("ERROR! Undefined option ") + argv[i]);
     }
+
+    if (noafp_opt)
+        usbcat_opt = false;
+    if (hinge_opt == -1)
+        hinge_opt = usbcat_opt ? 5 : 9;
 
     if (xname.size() == 0 || (yname.size() && dir_opt.size()) ||
         (yname.size() && dirpair_opt.size()) ||
@@ -839,7 +849,7 @@ int main(int argc, char *argv[])
     if (byresi_opt != 0 && byresi_opt != 1 && byresi_opt != 5)
         PrintErrorAndQuit("ERROR! -byresi can only be 0, 1 or 5 in USFlexalign");
     if (usbcat_opt && byresi_opt)
-        PrintErrorAndQuit("ERROR! -afp cannot be used with -byresi 1 or 5");
+        PrintErrorAndQuit("ERROR! AFP enhancement is enabled by default and cannot be used with -byresi 1 or 5; add -noafp");
     if (byresi_opt && i_opt)
         PrintErrorAndQuit("-byresi 1 or 5 cannot be used with -i or -I");
     if (split_opt < 0)
@@ -909,7 +919,7 @@ int main(int argc, char *argv[])
                              split_opt, outfmt_opt, fast_opt, mirror_opt, het_opt,
                              atom_opt, autojustify, mol_opt, dir_opt, dirpair_opt, dir1_opt,
                              dir2_opt, chain2parse1, chain2parse2, model2parse1, model2parse2,
-                             byresi_opt, chain1_list, chain2_list, hinge_opt, hinge_set, TMpass_opt);
+                             byresi_opt, chain1_list, chain2_list, hinge_opt, TMpass_opt);
         else
             flexalign_greedy(xname, yname, fname_super, fname_lign,
                              fname_matrix, sequence, Lnorm_ass, d0_scale, m_opt, i_opt, o_opt,

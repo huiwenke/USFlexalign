@@ -2847,7 +2847,7 @@ int flexalign_usbcat_main(double **xa, double **ya,
                           const double d0_scale, const int i_opt, const int a_opt,
                           const bool u_opt, const bool d_opt, const bool fast_opt,
                           const int mol_type, const int hinge_opt, const int ss_opt,
-                          int sparse_val = 0, bool hinge_set = false, const double TMpass = 0.85)
+                          int sparse_val = 0, const double TMpass = 0.85)
 {
     // ==========================================
     // TRUE flexalign_greedy BASELINE (Defender)
@@ -3594,15 +3594,12 @@ int flexalign_usbcat_main(double **xa, double **ya,
         }
 
         // 3. Sort blocks by dRMSD descending (most twisted blocks get priority)
-        if (hinge_set)
-        {
-            std::sort(block_queue.begin(), block_queue.end(), [](const BlockMeta &a, const BlockMeta &b)
-                      { return a.drmsd > b.drmsd; });
-        }
+        std::sort(block_queue.begin(), block_queue.end(), [](const BlockMeta &a, const BlockMeta &b)
+                  { return a.drmsd > b.drmsd; });
 
         // 4. Initialize global hinge pool
         // N blocks intrinsically use N-1 cut points, remaining hinges = hinge_opt + 1 - N
-        int remaining_hinges = hinge_set ? std::max(0, hinge_opt + 1 - num_blocks) : 0;
+        int remaining_hinges = std::max(0, hinge_opt + 1 - num_blocks);
 
         // Structure to store out-of-order execution results
         struct BlockResult
@@ -3630,21 +3627,9 @@ int flexalign_usbcat_main(double **xa, double **ya,
 
             // CORE LOGIC: Pass all remaining budget to the current block
             int local_hinge_opt = 0;
-            if (hinge_set)
+            if (remaining_hinges > 0 && std::min(L1_sub, L2_sub) >= 2 * fragLen)
             {
-                if (remaining_hinges > 0 && std::min(L1_sub, L2_sub) >= 2 * fragLen)
-                {
-                    local_hinge_opt = remaining_hinges;
-                }
-            }
-            else
-            {
-                // If -hinge is not set, allocate 2 hinges per block by default
-                // This allows a maximum of (9+1)*(2+1)=30 aligned intervals
-                if (std::min(L1_sub, L2_sub) >= 2 * fragLen)
-                {
-                    local_hinge_opt = 2;
-                }
+                local_hinge_opt = remaining_hinges;
             }
 
             // Reuse variables from the original logic for sub-block allocation
@@ -3710,7 +3695,7 @@ int flexalign_usbcat_main(double **xa, double **ya,
             }
 
             // Deduct actually consumed hinges from the global budget
-            if (hinge_set && block_results[k].valid && !block_results[k].tu_vec.empty())
+            if (block_results[k].valid && !block_results[k].tu_vec.empty())
             {
                 int consumed_hinges = block_results[k].tu_vec.size() - 1;
                 if (consumed_hinges > 0)
